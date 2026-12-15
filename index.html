@@ -206,9 +206,10 @@ function render(rows, mes) {
   destroyCharts();
   const diasMes = DIAS_MES[mes] || 30;
 
-  // Agosto em diante usa Bruno, meses anteriores usa Jadilson
-  const mesesComBruno = ['Agosto','Setembro','Outubro','Novembro','Dezembro'];
-  const nomeVendedor1 = mesesComBruno.includes(mes) ? 'Bruno' : 'Jadilson';
+  // Jadilson até Julho, Bruno de Agosto a Novembro, Guilherme a partir de Dezembro
+  const mesesComBruno = ['Agosto','Setembro','Outubro','Novembro'];
+  const mesesComGuilherme = ['Dezembro'];
+  const nomeVendedor1 = mesesComGuilherme.includes(mes) ? 'Guilherme' : (mesesComBruno.includes(mes) ? 'Bruno' : 'Jadilson');
   const chaveVendedor1 = nomeVendedor1.toLowerCase();
 
   const jRow   = findRow(rows, chaveVendedor1) || [];
@@ -398,8 +399,8 @@ function render(rows, mes) {
     </div>
     <div class="charts-row" style="margin-bottom:12px">
       <div class="chart-card">
-        <div class="chart-title" style="font-size:12px;margin-bottom:8px">Bruno</div>
-        <div style="position:relative;height:160px"><canvas id="cv-bruno" role="img" aria-label="Vendas diárias Bruno"></canvas></div>
+        <div class="chart-title" style="font-size:12px;margin-bottom:8px">${nomeVendedor1}</div>
+        <div style="position:relative;height:160px"><canvas id="cv-bruno" role="img" aria-label="Vendas diárias ${nomeVendedor1}"></canvas></div>
       </div>
       <div class="chart-card">
         <div class="chart-title" style="font-size:12px;margin-bottom:8px">Maria (renovações)</div>

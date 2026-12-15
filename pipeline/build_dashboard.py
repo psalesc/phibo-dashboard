@@ -44,6 +44,14 @@ NUM_DAYS_FALLBACK = 31
 MESES_PT = ['', 'Janeiro', 'Fevereiro', 'Março', 'Abril', 'Maio', 'Junho',
             'Julho', 'Agosto', 'Setembro', 'Outubro', 'Novembro', 'Dezembro']
 
+# TIME ATUAL de vendas novas (mês corrente e fechamento automático do mês
+# anterior). Cada nome precisa de uma planilha <nome em minúsculas>.xlsx
+# baixada por fetch_sheets.py e de uma linha/bloco com o mesmo nome na
+# Controle Vendas. Meses já fechados (historical/*.json) guardam o time da
+# época e não dependem desta lista. Histórico: até nov/2026 era
+# Samuel/Marina/Bruno; desde dez/2026 o Guilherme substitui o Bruno.
+VENDEDORES = ['Samuel', 'Marina', 'Guilherme']
+
 # Colunas fixas do bloco "Vendas Diárias" na planilha Controle Vendas:
 # nome -> (coluna da data, coluna do valor diário, coluna do acumulado)
 CV_BLOCKS = {
@@ -379,12 +387,15 @@ def reconcile_kpis_with_cv(data, cv):
     # 69.756), enquanto o bloco "Total" diário batia. O TOTAL continua vindo
     # de dailyTotal (valores de ago/set já validados).
     realizado_cv = cv.get('realizadoByVendor') or {}
-    for v, series in cv['dailyByVendor'].items():
-        if v not in data['kpis']:
-            continue
+    for v in data['kpis']:
         fat = realizado_cv.get(v)
         if not is_num(fat):
-            fat = round(sum(series), 2)
+            series = cv['dailyByVendor'].get(v)
+            if series is None:
+                print(f'AVISO: "{v}" não tem Realizado nem bloco diário na Controle Vendas — '
+                      f'faturamento dele fica o da própria planilha.')
+                continue
+            fat = sum(series)
         fat = round(fat, 2)
         data['kpis'][v]['faturamentoR'] = fat
         meta = data['kpis'][v].get('metaR')
@@ -518,7 +529,24 @@ def build_controle_vendas(xlsx_path, month_tab=None, meta_total=None, num_days=N
     days = list(range(1, NUM_DAYS + 1))
     daily = {}
     dates_seen = None
-    for name, (dcol, vcol, _ccol) in CV_BLOCKS.items():
+    # Blocos localizados pelo TÍTULO na linha 3 ("Vendas Diárias - <Nome>"),
+    # não por coluna fixa: o bloco começa 1 coluna à esquerda do título
+    # (título em M3 -> colunas L/M/N, como sempre foi). Assim, trocar um
+    # vendedor na Controle Vendas (ex. Bruno -> Guilherme em dez/2026) não
+    # exige mexer no código. Se nenhum título for achado, usa CV_BLOCKS.
+    blocks = {}
+    for c in range(1, ws.max_column + 1):
+        title = str(ws.cell(row=3, column=c).value or '').strip()
+        if title.lower().startswith('vendas diárias -'):
+            nome = title.split('-', 1)[1].strip()
+            key = 'total' if nome.lower() == 'total' else nome
+            if key not in blocks and c > 1:
+                L = openpyxl.utils.get_column_letter
+                blocks[key] = (L(c - 1), L(c), L(c + 1))
+    if 'total' not in blocks:
+        print(f'AVISO: títulos "Vendas Diárias - ..." não encontrados na linha 3 da aba "{month_tab}" — usando colunas fixas.')
+        blocks = CV_BLOCKS
+    for name, (dcol, vcol, _ccol) in blocks.items():
         dcol_i = openpyxl.utils.column_index_from_string(dcol)
         vcol_i = openpyxl.utils.column_index_from_string(vcol)
         series = []
@@ -722,7 +750,7 @@ def dominant_record_month(records):
 def vendor_paths_next_to(master_path):
     """Planilhas de vendedor na mesma pasta do master, ou None se faltar alguma."""
     base = os.path.dirname(os.path.abspath(master_path))
-    paths = {v: os.path.join(base, f'{v.lower()}.xlsx') for v in ('Samuel', 'Marina', 'Bruno')}
+    paths = {v: os.path.join(base, f'{v.lower()}.xlsx') for v in VENDEDORES}
     return paths if all(os.path.exists(p) for p in paths.values()) else None
 
 
@@ -730,8 +758,14 @@ def main():
     if len(sys.argv) < 2:
         print(__doc__)
         sys.exit(1)
-    args = [a for a in sys.argv[1:] if a != '--from-vendors']
-    force_vendors = '--from-vendors' in sys.argv[1:]
+    # Desde 01/12/2026 o padrão é montar o mês pelas planilhas de vendedor:
+    # o Código.gs (Dashboard_AoVivo) que alimentava o master sumiu do projeto
+    # do Apps Script por volta de 03/11/2026 e o Pedro decidiu aposentar o
+    # master. --from-master volta ao comportamento antigo (só se o master
+    # voltar a ser mantido); --from-vendors continua aceito, sem efeito.
+    flags = {'--from-vendors', '--from-master'}
+    args = [a for a in sys.argv[1:] if a not in flags]
+    force_vendors = '--from-master' not in sys.argv[1:]
     xlsx_path = args[0]
     out_path = args[1] if len(args) > 1 else 'dashboard.html'
     controle_vendas_path = args[2] if len(args) > 2 else None
@@ -768,7 +802,7 @@ def main():
     if data is None:
         vendor_paths = vendor_paths_next_to(xlsx_path)
         if not vendor_paths:
-            print('ERRO: master desatualizado e planilhas de vendedor (samuel/marina/bruno.xlsx) '
+            print(f'ERRO: planilhas de vendedor ({", ".join(v.lower() + ".xlsx" for v in VENDEDORES)}) '
                   'não encontradas ao lado dele. Abortando para não publicar dados do mês errado.')
             sys.exit(2)
         updated_label = 'Atualizado automaticamente em ' + datetime.datetime.now().strftime('%d/%m/%Y, %H:%M:%S')

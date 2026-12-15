@@ -56,7 +56,8 @@ FILES = {
     'controle_vendas.xlsx': '15jgTNMrhClhy4h7c-rURpVg6IfJd4uPAU9Qe8_k2GoE',  # Controle Vendas
     'samuel.xlsx': '1z78YkW9VIvSLEnJ2iTGI9CEXNeMYbXDHPnlxJk6MizA',           # Samuel - Planilha
     'marina.xlsx': '1Y_tPhMDUiYJD6zRlnZLIEvYvkVPNlCTyyaH2DMgH1H4',           # Marina - Planilha
-    'bruno.xlsx': '1JYUSwj97Y2huGglji619t1UkoXaKCoOoUbsIzRYPTEQ',            # Bruno - Planilha
+    'guilherme.xlsx': '1CKMBy2F1NPVl-2MvVD5Jlj2IAIe6biLFjAZ2daJRYMk',        # Guilherme - planilha (desde dez/2026)
+    # Bruno saiu em dez/2026 — planilha 1JYUSwj97Y2huGglji619t1UkoXaKCoOoUbsIzRYPTEQ (não é mais baixada)
 }
 
 XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'

@@ -167,6 +167,48 @@ Se esses números não baterem, o problema mais provável é planilha de
 vendedor desatualizada — re-baixe os 5 arquivos (ver "Lições de processo"
 abaixo, rodada 14) antes de desconfiar do código.
 
+## TIME ATUAL — Samuel, Marina e Guilherme (desde dez/2026)
+
+O Bruno saiu e o Guilherme entrou a partir de dezembro/2026 (planilha
+`1CKMBy2F1NPVl-2MvVD5Jlj2IAIe6biLFjAZ2daJRYMk`, baixada como
+`guilherme.xlsx`; precisa estar compartilhada como Leitor com a service
+account). O time atual fica numa lista só, `VENDEDORES` em
+`build_dashboard.py` — numa próxima troca: (1) mudar essa lista; (2) trocar
+o arquivo/ID em `FILES` do `fetch_sheets.py`; (3) cor em `VENDOR_COLOR` e
+`CV_VENDOR_COLOR` do `dashboard_template.html` (sem cor o nome aparece em
+cinza, sem quebrar). Os blocos "Vendas Diárias - <Nome>" da Controle Vendas
+agora são achados pelo título na linha 3 (não por coluna fixa), e o
+faturamento de cada vendedor vem da linha com o nome dele na tabela-resumo.
+Meses fechados guardam o time da época no próprio JSON. Para refazer à mão um
+mês antigo: `build_historical.py --vendedores Samuel,Marina,Bruno <Mês> ...`.
+
+## MASTER APOSENTADA (desde 01/12/2026)
+
+O `Código.gs` (Dashboard_AoVivo) sumiu do projeto Apps Script da planilha
+master por volta de 03/11/2026 — o projeto ficou só com `GatilhoGitHub.gs`
+(o gatilho de hora em hora) e o acionador `atualizarDashboard` falhando 100%.
+Pedro decidiu aposentar a master: `build_dashboard.py` agora monta o mês
+corrente SEMPRE pelas planilhas de vendedor (`build_data_from_vendors`) +
+Controle Vendas. `--from-master` volta ao modo antigo, só se a master voltar
+a ser mantida. Consequência: **não existe mais troca mensal de CONFIG**. A
+virada de mês do lado do Pedro passa a ser só: (a) criar as abas do mês
+novo nas 3 planilhas de vendedor ("Conversões MMAAAA" e a de pacotes);
+(b) criar a aba do mês na Controle Vendas com a Meta de cada vendedor e a
+linha Total. Se faltar a aba "Conversões MMAAAA" em alguma planilha de
+vendedor, o build falha (exit 1) e o painel fica parado no último publicado
+— foi o que aconteceu em 01/12/2026 com a planilha do Bruno.
+`fetch_sheets.py` ainda baixa o master (inofensivo). As seções abaixo que
+falam do CONFIG/`Dashboard_AoVivo.gs` são histórico.
+
+**Gatilho de hora em hora (plano B, desde 03/11/2026):** projeto Apps Script
+da planilha master, arquivo `GatilhoGitHub.gs`, função `dispararPainel` com
+acionador de 1 em 1 hora (só dispara seg–sáb 8h–20h Brasília), chamando
+workflow_dispatch com o token fine-grained guardado em Propriedades do
+script > GITHUB_TOKEN (token "phibo-dashboard-gatilho", só Actions R/W
+nesse repo, expira em ~nov/2027 — renovar antes). O cron do workflow ficou
+como reserva; quando os dois rodam no mesmo minuto a segunda publicação é
+recusada (inofensivo).
+
 ## Fechamento automático do mês anterior (desde 03/11/2026)
 
 O workflow roda `build_historical.py --auto` antes do build: ele gera

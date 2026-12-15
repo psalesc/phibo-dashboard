@@ -336,7 +336,7 @@
   .line-total { stroke: var(--v-total); stroke-dasharray: 5 4; opacity: 0.85; }
   .line-samuel { stroke: var(--v-samuel); }
   .line-marina { stroke: var(--v-marina); }
-  .line-bruno { stroke: var(--v-bruno); }
+  .line-bruno, .line-guilherme { stroke: var(--v-bruno); }
   .line-dim { opacity: 0.18; }
   .dot-hover { r: 3.5; }
 
@@ -767,9 +767,9 @@ const MONTHS = MONTHS_BUNDLE.months;
 const MONTHS_ORDER = MONTHS_BUNDLE.order;
 let DATA = MONTHS[MONTHS_ORDER[0]];
 let CV = DATA.controleVendas;
-const CV_VENDOR_COLOR = { Samuel: 'var(--v-samuel)', Marina: 'var(--v-marina)', Bruno: 'var(--v-bruno)', Maria: 'var(--v-maria)' };
+const CV_VENDOR_COLOR = { Samuel: 'var(--v-samuel)', Marina: 'var(--v-marina)', Bruno: 'var(--v-bruno)', Guilherme: 'var(--v-bruno)', Maria: 'var(--v-maria)' };
 
-const VENDOR_COLOR = { Samuel: 'var(--v-samuel)', Marina: 'var(--v-marina)', Bruno: 'var(--v-bruno)' };
+const VENDOR_COLOR = { Samuel: 'var(--v-samuel)', Marina: 'var(--v-marina)', Bruno: 'var(--v-bruno)', Guilherme: 'var(--v-bruno)' };
 const VENDOR_COLOR_RAW = {}; // filled from computed style at runtime for SVG stroke (var() not always safe in some contexts, but modern browsers support var() in SVG attrs via style; we use style attr so it's fine)
 const fmtBRL = (n) => 'R$ ' + (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
 const fmtBRLFull = (n) => 'R$ ' + (n || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });

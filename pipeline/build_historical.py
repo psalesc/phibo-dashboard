@@ -31,7 +31,7 @@ import calendar
 
 from build_dashboard import (
     build_data_from_vendors, build_controle_vendas, reconcile_kpis_with_cv,
-    recompute_fechamentos_from_records, MESES_PT,
+    recompute_fechamentos_from_records, MESES_PT, VENDEDORES,
 )
 
 
@@ -52,7 +52,7 @@ def auto_args():
         print(f'INFO: {os.path.basename(out_path)} já existe e o mês já passou do dia '
               f'{AUTO_REFRESH_DAYS} — histórico congelado, nada a fazer.')
         return None
-    files = ['samuel.xlsx', 'marina.xlsx', 'bruno.xlsx', 'controle_vendas.xlsx']
+    files = [f'{v.lower()}.xlsx' for v in VENDEDORES] + ['controle_vendas.xlsx']
     missing = [f for f in files if not os.path.exists(f)]
     if missing:
         print(f'AVISO: modo --auto sem {missing} na pasta atual — histórico de {mes} não gerado.')
@@ -61,6 +61,14 @@ def auto_args():
 
 
 def main():
+    # --vendedores A,B,C: nomes na ordem dos 3 arquivos (padrão: VENDEDORES,
+    # o time atual). Para refazer um mês antigo do time Samuel/Marina/Bruno:
+    #   --vendedores Samuel,Marina,Bruno
+    global VENDEDORES
+    if '--vendedores' in sys.argv:
+        i = sys.argv.index('--vendedores')
+        VENDEDORES = [n.strip() for n in sys.argv[i + 1].split(',')]
+        del sys.argv[i:i + 2]
     if sys.argv[1:] == ['--auto']:
         args = auto_args()
         if not args:
@@ -82,7 +90,7 @@ def main():
     year = int(yyyy)
     num_days = calendar.monthrange(year, month_num)[1]
 
-    vendor_paths = {'Samuel': samuel_path, 'Marina': marina_path, 'Bruno': bruno_path}
+    vendor_paths = dict(zip(VENDEDORES, [samuel_path, marina_path, bruno_path]))
     data = build_data_from_vendors(vendor_paths, mm, yyyy, mes_nome_pt, num_days, updated_at_label)
     recompute_fechamentos_from_records(data)
 
